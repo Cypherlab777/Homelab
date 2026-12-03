@@ -41,11 +41,11 @@ The Cisco lab is currently reconfigured for an OSPF scenario. Remaining work is 
 
 The Cisco lab follows a collapsed-core design: two Catalyst 3850 switches provide distribution and Layer 3 services, and two Catalyst 2960-X switches operate at the access layer.
 
-![Homelab Global Network Topology](Diagrams/Global/homelab-global-v4.svg)
+![Homelab Global Network Topology](Diagrams/Global/homelab-global.png)
 
 *Global infrastructure topology — Cisco HSRP / Rapid-PVST+ validated baseline scenario.*
 
-[Editable Draw.io source](Diagrams/Global/homelab-global-v4.drawio)
+[Editable Draw.io source](Diagrams/Global/homelab-global.svg)
 
 ### Equipment
 
