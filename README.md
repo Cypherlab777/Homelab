@@ -37,75 +37,15 @@ The Cisco lab is currently reconfigured for an OSPF scenario. Remaining work is 
 
 ## 🗺️ Architecture
 
+### High-Level Network Topology
+
 The Cisco lab follows a collapsed-core design: two Catalyst 3850 switches provide distribution and Layer 3 services, and two Catalyst 2960-X switches operate at the access layer.
 
-```mermaid
-flowchart TD
+![Homelab Global Network Topology](Diagrams/Global/homelab-global-v4.svg)
 
-    INTERNET["Internet"]
+*Global infrastructure topology — Cisco HSRP / Rapid-PVST+ validated baseline scenario.*
 
-    VOO["VOO ISP Modem<br/>Bridge Mode"]
-
-    PFSENSE["pfSense Firewall<br/>Mini PC Intel N300<br/>8 GB RAM / 128 GB NVMe<br/>6 × 2.5 GbE"]
-
-    GRANDSTREAM["Grandstream GWN7822P<br/>Central Managed PoE Switch"]
-
-    ZYXEL["Zyxel GS1200-8HP v3<br/>8-Port Gigabit PoE Switch"]
-
-    AP["Grandstream GWN7660E<br/>Wi-Fi 6 Access Point"]
-
-    FAMILY["Family Network<br/>VLAN 10<br/>Wired Devices"]
-
-    WIFI["Wireless Clients<br/>Family / Future Guest Wi-Fi"]
-
-    PROXMOX["GMKtec K8 Plus<br/>Proxmox Virtualization Host<br/>Management VLAN 99"]
-
-    DC1["SW-DC1<br/>Cisco Catalyst 3850<br/>Core / Distribution"]
-
-    DC2["SW-DC2<br/>Cisco Catalyst 3850<br/>Core / Distribution"]
-
-    A1["SW-A1<br/>Cisco Catalyst 2960-X<br/>Layer 2 Access"]
-
-    A2["SW-A2<br/>Cisco Catalyst 2960-X<br/>Layer 2 Access"]
-
-    CISCOLAB["Cisco Networking Lab<br/>VLANs 200 / 210 / 220 / 230<br/>Baseline: HSRP / Rapid-PVST+ / Inter-VLAN Routing"]
-
-    INTERNET --> VOO
-
-    VOO --> PFSENSE
-
-    PFSENSE -->|"LACP 2 × 2.5 GbE"| GRANDSTREAM
-
-    GRANDSTREAM -->|"802.1Q Trunk"| ZYXEL
-
-    ZYXEL -->|"VLAN 10"| FAMILY
-
-    ZYXEL -->|"PoE"| AP
-
-    AP --> WIFI
-
-    GRANDSTREAM --> PROXMOX
-
-    GRANDSTREAM -->|"VLAN 50 / 99 Trunk"| DC1
-
-    GRANDSTREAM -->|"VLAN 50 / 99 Trunk"| DC2
-
-    DC1 ---|"Inter-Switch Trunk"| DC2
-
-    DC1 -->|"Primary Uplink"| A1
-
-    DC2 -->|"Primary Uplink"| A2
-
-    DC2 -->|"Redundant Uplink"| A1
-
-    DC1 -->|"Redundant Uplink"| A2
-
-    DC1 --> CISCOLAB
-
-    DC2 --> CISCOLAB
-```
-
-**Legend:** solid lines represent deployed physical connections (Cisco access-layer uplinks shown for the baseline scenario).
+[Editable Draw.io source](Diagrams/Global/homelab-global-v4.drawio)
 
 ### Equipment
 
@@ -226,6 +166,7 @@ The [Troubleshooting index](Troubleshooting/README.md) gives the status and root
 | `Configs/` | Sanitized configurations and per-device documentation (Cisco, pfSense, Grandstream) |
 | `Labs/` | What is built with the equipment: objective, topology, configuration, verification, troubleshooting, solution, lessons learned |
 | `Troubleshooting/` | Incident reports following a shared template |
+| `Diagrams/` | Network architecture and topology diagrams, SVG images and editable Draw.io source files |
 
 Failed attempts are documented alongside successful implementations: the goal is to show the real engineering process, not only the final configuration.
 
