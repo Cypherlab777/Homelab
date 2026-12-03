@@ -45,7 +45,7 @@ The Cisco lab follows a collapsed-core design: two Catalyst 3850 switches provid
 
 *Global infrastructure topology — Cisco HSRP / Rapid-PVST+ validated baseline scenario.*
 
-[Editable Draw.io source](Diagrams/Global/homelab-global.svg)
+---
 
 ### Equipment
 
