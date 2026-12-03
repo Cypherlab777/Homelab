@@ -12,14 +12,13 @@ The goal is to document the complete engineering process: **design → deploymen
 - **Segmented multi-VLAN network** with a pfSense firewall/router, Grandstream and Zyxel switching, Wi-Fi 6 and a Proxmox virtualization host
 - **Cisco collapsed-core lab** with two Catalyst 3850 and two Catalyst 2960-X switches, reconfigurable between scenarios (HSRP / Rapid-PVST+ baseline, OSPF), with inter-VLAN routing, SSH management, redundant access-layer uplinks and validated failover using HSRP interface tracking
 - **[Troubleshooting reports](Troubleshooting/README.md)** with evidence, root-cause analysis and lessons learned (LACP, IPv6)
-- **Sanitized Cisco configurations:**
-  - **Baseline — HSRP / Rapid-PVST+ (validated)**
-    - [SW-DC1](Configs/Cisco/SW-DC1/README.md)
-    - [SW-DC2](Configs/Cisco/SW-DC2/README.md)
-    - [SW-A1](Configs/Cisco/SW-A1/README.md)
-    - [SW-A2](Configs/Cisco/SW-A2/README.md)
-  - **OSPF — Dynamic Routing (in progress)**
-    - Configurations and documentation under development.
+
+### Sanitized Cisco configurations
+
+| Scenario | Status | Configurations |
+|---|---|---|
+| Baseline — HSRP / Rapid-PVST+ | ✅ Validated | [SW-DC1](Configs/Cisco/SW-DC1/README.md) · [SW-DC2](Configs/Cisco/SW-DC2/README.md) · [SW-A1](Configs/Cisco/SW-A1/README.md) · [SW-A2](Configs/Cisco/SW-A2/README.md) |
+| OSPF — Dynamic Routing | 🚧 In progress | Under development |
 
 ---
 
