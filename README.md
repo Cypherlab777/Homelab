@@ -1,3 +1,4 @@
+
 # 🏠 Homelab Infrastructure Project
 
 This repository documents the design, deployment, operation and troubleshooting of my personal IT homelab, built on real enterprise hardware.
@@ -9,18 +10,29 @@ The goal is to document the complete engineering process: **design → deploymen
 ## ⭐ Highlights
 
 - **Segmented multi-VLAN network** with a pfSense firewall/router, Grandstream and Zyxel switching, Wi-Fi 6 and a Proxmox virtualization host
-- **Cisco collapsed-core lab** with two Catalyst 3850 and two Catalyst 2960-X switches, reconfigurable between scenarios (HSRP / Rapid-PVST+ baseline, OSPF), with inter-VLAN routing and SSH management
+- **Cisco collapsed-core lab** with two Catalyst 3850 and two Catalyst 2960-X switches, reconfigurable between scenarios (HSRP / Rapid-PVST+ baseline, OSPF), with inter-VLAN routing, SSH management, redundant access-layer uplinks and validated failover using HSRP interface tracking
 - **[Troubleshooting reports](Troubleshooting/README.md)** with evidence, root-cause analysis and lessons learned (LACP, IPv6)
-- **Sanitized Cisco configurations:** [SW-DC1](Configs/Cisco/SW-DC1/README.md) · [SW-DC2](Configs/Cisco/SW-DC2/README.md) · [SW-A1](Configs/Cisco/SW-A1/README.md) · [SW-A2](Configs/Cisco/SW-A2/README.md)
+- **Sanitized Cisco configurations:**
+  - **Baseline — HSRP / Rapid-PVST+ (validated)**
+    - [SW-DC1](Configs/Cisco/SW-DC1/README.md)
+    - [SW-DC2](Configs/Cisco/SW-DC2/README.md)
+    - [SW-A1](Configs/Cisco/SW-A1/README.md)
+    - [SW-A2](Configs/Cisco/SW-A2/README.md)
+  - **OSPF — Dynamic Routing (in progress)**
+    - Configurations and documentation under development.
 
 ---
 
 ## 🚧 Current status
 
-**Core infrastructure and Cisco lab deployed — redundancy completion and lab expansion in progress.**  
-*Last update: November 23, 2026*
+**Core infrastructure deployed — Cisco baseline redundancy and failover validated, lab expansion in progress.**  
+*Last update: December 3, 2026*
 
-Internet connectivity, routing, firewalling, VLAN segmentation, wired and wireless access, IPv6 (DHCPv6 prefix delegation and SLAAC) and the Proxmox host are established. The Cisco lab was built and validated as a baseline (HSRP, Rapid-PVST+, inter-VLAN routing, management connectivity) and is currently reconfigured for an OSPF scenario. Remaining work is listed in the Roadmap section below.
+Internet connectivity, routing, firewalling, VLAN segmentation, wired and wireless access, IPv6 (DHCPv6 prefix delegation and SLAAC) and the Proxmox host are established.
+
+The Cisco baseline scenario has been implemented and validated, including HSRP, interface tracking, Rapid-PVST+, redundant access-layer uplinks, inter-VLAN routing, management connectivity and failover. HSRP roles and Rapid-PVST+ root bridge placement are aligned.
+
+The Cisco lab is currently reconfigured for an OSPF scenario. Remaining work is listed in the Roadmap section below.
 
 ---
 
@@ -85,16 +97,16 @@ flowchart TD
 
     DC2 -->|"Primary Uplink"| A2
 
-    DC2 -.->|"Planned Redundant Uplink"| A1
+    DC2 -->|"Redundant Uplink"| A1
 
-    DC1 -.->|"Planned Redundant Uplink"| A2
+    DC1 -->|"Redundant Uplink"| A2
 
     DC1 --> CISCOLAB
 
     DC2 --> CISCOLAB
 ```
 
-**Legend:** solid lines are deployed connections; dashed lines are planned redundant links not yet physically connected (see Cisco lab).
+**Legend:** solid lines represent deployed physical connections (Cisco access-layer uplinks shown for the baseline scenario).
 
 ### Equipment
 
@@ -108,8 +120,8 @@ flowchart TD
 | Mini PC — Proxmox (GMKtec K8 Plus) | Virtualization host for Windows Server, Linux and security labs | [Materials](Materials/Mini-PC%20Proxmox/README.md) |
 | SW-DC1 — Catalyst 3850 | Core / distribution, Layer 3; preferred HSRP Active for VLANs 200 and 210 (baseline) | [Config](Configs/Cisco/SW-DC1/README.md) |
 | SW-DC2 — Catalyst 3850 | Core / distribution, Layer 3; preferred HSRP Active for VLANs 220 and 230 (baseline) | [Config](Configs/Cisco/SW-DC2/README.md) |
-| SW-A1 — Catalyst 2960-X | Layer 2 access switch, connected to SW-DC1 | [Config](Configs/Cisco/SW-A1/README.md) |
-| SW-A2 — Catalyst 2960-X | Layer 2 access switch, connected to SW-DC2 | [Config](Configs/Cisco/SW-A2/README.md) |
+| SW-A1 — Catalyst 2960-X | Layer 2 access switch, dual-homed to SW-DC1 and SW-DC2 (baseline) | [Config](Configs/Cisco/SW-A1/README.md) |
+| SW-A2 — Catalyst 2960-X | Layer 2 access switch, dual-homed to SW-DC1 and SW-DC2 (baseline) | [Config](Configs/Cisco/SW-A2/README.md) |
 | 15U Lanberg rack, Atlantis A03-HP2003 UPS | Physical infrastructure and power protection | [Rack](Materials/Rack/README.md), [UPS](Materials/UPS/README.md) |
 
 All equipment is deployed or installed. Per-device identity cards (selection, acquisition, inspection, software version, photos) are under `Materials/`; small accessories are under `Materials/Accessory/`.
@@ -148,27 +160,44 @@ The lab is reconfigured between scenarios. Each scenario's configurations are sa
 
 | Scenario | Description | Status |
 |---|---|---|
-| Baseline — collapsed core | HSRP, Rapid-PVST+ aligned with HSRP, inter-VLAN routing, SSH management | Saved |
+| Baseline — collapsed core | HSRP with interface tracking, Rapid-PVST+ aligned with HSRP, redundant access-layer uplinks, inter-VLAN routing, SSH management and failover validation | Implemented, validated and saved |
 | OSPF lab | OSPF between the Grandstream GWN7822P and the Catalyst 3850 switches; HSRP removed for this scenario | In progress — troubleshooting ongoing |
 
 ### Baseline scenario
 
-**Baseline scenario — implemented and saved:**
+**Baseline scenario — implemented, validated and saved:**
 
 - 802.1Q trunks, VLAN 99 management and VLAN 50 transit connectivity
 - Inter-VLAN routing on the Catalyst 3850 switches
 - HSRP for VLANs 200, 210, 220 and 230, with the preferred Active role split between both switches
-- Rapid-PVST+ priorities aligned with the HSRP design
+- HSRP interface tracking for automatic gateway failover
+- Rapid-PVST+ root bridge priorities aligned with the HSRP design
+- Redundant uplinks between each access switch and both distribution switches
 - SSH management of the distribution switches
 
-HSRP distribution (baseline scenario):
+HSRP distribution and spanning-tree alignment (baseline scenario):
 
-| VLAN | Preferred HSRP Active | Preferred HSRP Standby |
-|---|---|---|
-| 200, 210 | SW-DC1 | SW-DC2 |
-| 220, 230 | SW-DC2 | SW-DC1 |
+| VLAN | Preferred HSRP Active | Preferred HSRP Standby | STP Root Primary | STP Root Secondary |
+|---|---|---|---|---|
+| 200, 210 | SW-DC1 | SW-DC2 | SW-DC1 | SW-DC2 |
+| 220, 230 | SW-DC2 | SW-DC1 | SW-DC2 | SW-DC1 |
 
-**Current physical limitation:** the primary uplinks SW-A1 ↔ SW-DC1 and SW-A2 ↔ SW-DC2 are deployed. The redundant uplinks SW-A1 ↔ SW-DC2 and SW-A2 ↔ SW-DC1 are not yet connected because of a temporary shortage of Ethernet cables. Spanning-tree observations therefore reflect the current topology, and access-layer failover cannot be validated yet. It will be tested and documented once the cables are installed.
+### Redundancy and failover validation
+
+Both access-layer switches (SW-A1 and SW-A2) are connected to both distribution switches (SW-DC1 and SW-DC2). All four physical uplinks are operational in the baseline scenario.
+
+The following redundancy mechanisms have been tested and validated:
+
+| Feature | Status |
+|---|---|
+| Redundant physical uplinks | Validated |
+| Access-layer failover | Validated |
+| HSRP gateway failover | Validated |
+| HSRP interface tracking | Validated |
+| Rapid-PVST+ convergence | Validated |
+| HSRP and Rapid-PVST+ alignment | Validated |
+
+The baseline scenario provides physical and logical redundancy at the access and distribution layers. HSRP and Rapid-PVST+ are aligned to optimize Layer 2 forwarding paths toward the preferred active gateway for each VLAN.
 
 ---
 
@@ -216,7 +245,6 @@ Repository rules: no passwords, private keys, API tokens or real public IP addre
 **Networking**
 
 - OSPF lab between the Grandstream and the Catalyst 3850 switches (in progress)
-- Connect the redundant SW-A1 ↔ SW-DC2 and SW-A2 ↔ SW-DC1 uplinks; validate access-layer redundancy, HSRP and spanning-tree failover
 - Advanced Layer 2 and Layer 3 labs: EtherChannel, HSRP for IPv6
 - Layer 2 security: Port Security, DHCP Snooping, DAI, BPDU Guard
 - Extended IPv6 validation (DNS, firewall, isolation)
