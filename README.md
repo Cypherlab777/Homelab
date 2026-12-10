@@ -153,6 +153,7 @@ Incidents are documented with symptoms, investigation steps and evidence, root-c
 - LACP link flapping between the Grandstream switch and pfSense
 - LACP link speed limited to 1 Gbps
 - IPv6 prefix delegation and SLAAC with the VOO ISP
+- OSPF Adjacency Stuck in EXSTART/EXCHANGE
 
 The [Troubleshooting index](Troubleshooting/README.md) gives the status and root-cause certainty of each report. Earlier deployment work also involved troubleshooting of VLANs and 802.1Q trunking, Cisco transit routing, SSH algorithm compatibility, HSRP and spanning-tree root placement.
 
