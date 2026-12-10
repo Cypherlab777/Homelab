@@ -520,4 +520,4 @@ The incident is considered resolved and closed.
 
 The network architecture and analysis diagrams are available in an editable Draw.io format:
 
-[Asymmetric Routing — Draw.io Source File](diagrams/asymmetric-routing-en.drawio)
+[Asymmetric Routing — Draw.io Source File](Diagrams/asymmetric-routing-en.drawio)
