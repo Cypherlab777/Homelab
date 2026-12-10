@@ -23,7 +23,7 @@ pfSense provides traffic filtering between the management workstation and the OS
 
 ### Initial Architecture
 
-![Initial Architecture](diagrams/01-initial-architecture.svg)
+![Initial Architecture](Diagrams/01-initial-architecture.svg)
 
 | Device / Interface | IP Address | Role |
 |---|---|---|
