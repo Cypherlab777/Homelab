@@ -245,7 +245,7 @@ This approach was used as an isolation method on DC1 but was not selected as the
 
 This solution separates transit and management functions to enforce a symmetric forwarding path through pfSense.
 
-![Remediated Architecture](diagrams/03-remediated-architecture.svg)
+![Remediated Architecture](Diagrams/03-remediated-architecture.svg)
 
 The following changes were implemented:
 
@@ -308,7 +308,7 @@ The Cisco switches must also have a valid return path toward the management netw
 
 ### Primary Cause — Asymmetric Routing
 
-![Asymmetric Routing Analysis](diagrams/02-asymmetric-routing-analysis.svg)
+![Asymmetric Routing Analysis](Diagrams/02-asymmetric-routing-analysis.svg)
 
 In the initial architecture, the management workstation, pfSense, and the Grandstream switch belong to the same subnet.
 
