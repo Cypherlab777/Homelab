@@ -33,7 +33,7 @@ pfSense provides traffic filtering between the management workstation and the OS
 | Grandstream — VLAN 250 | 10.255.10.1/30 | OSPF interconnection to DC1 |
 | Grandstream — VLAN 251 | 10.255.20.1/30 | OSPF interconnection to DC2 |
 | DC1 — Gi1/0/1 | 10.255.10.2/30 | Routed interface |
-| DC2 — Gi1/0/1 | 10.255.20.2/30 | Routed interface |
+| DC2 — Gi1/0/2 | 10.255.20.2/30 | Routed interface |
 | DC1 — Loopback0 | 10.255.10.99/32 | Management address |
 | DC2 — Loopback0 | 10.255.20.99/32 | Management address |
 
