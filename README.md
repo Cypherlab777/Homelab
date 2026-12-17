@@ -18,7 +18,7 @@ L'objectif est de documenter l'ensemble de la démarche d'ingénierie.
 - **Segmentation réseau** reposant sur les VLAN, les trunks 802.1Q et des politiques de filtrage dédiées.
 - **Haute disponibilité** avec HSRP, le suivi d'interfaces et Rapid-PVST+.
 - **Routage dynamique multiconstructeur** avec OSPFv2 entre des équipements Cisco et Grandstream.
-- **Sécurité réseau** avec pfSense, les ACL, Port Security et BPDU Guard.
+- **Sécurité réseau** avec pfSense, les ACL, Port Security, DHCP Snooping, Dynamic ARP Inspection et BPDU Guard.
 - **Déploiement IPv6** avec DHCPv6 Prefix Delegation et SLAAC.
 - **Infrastructure de virtualisation** avec Proxmox VE.
 - **[Rapports de dépannage](Troubleshooting/README.md)** accompagnés de captures réseau, de sorties CLI, d'analyses des causes racines et de tests de validation.
@@ -85,15 +85,32 @@ La documentation matérielle présente les critères de sélection, l'acquisitio
 
 L'infrastructure est divisée en plusieurs segments réseau afin de séparer les équipements familiaux, le trafic d'administration, les services virtualisés et les environnements de laboratoire.
 
-### Infrastructure commune
+### Infrastructure principale
 
 | VLAN | Fonction |
 |---|---|
 | 10 | Réseau familial |
+| 50 | Réseau de transit vers l'infrastructure de laboratoire |
 | 99 | Réseau d'administration |
 | 100 | Réseau de virtualisation et de serveurs |
 | 300 | Environnement dédié à l'intelligence artificielle et à l'automatisation |
 | 999 | VLAN dédié aux ports inutilisés et VLAN natif dans le laboratoire Cisco |
+
+### Répartition des responsabilités réseau
+
+- **pfSense** assure les fonctions de pare-feu, de NAT, de routage et d'application des politiques de sécurité de l'infrastructure principale.
+- **Le Grandstream GWN7822P** assure la commutation centrale de l'infrastructure, l'interconnexion des différents segments réseau et participe au routage dynamique dans l'architecture OSPF.
+- **Les Cisco Catalyst 3850** assurent le routage de couche 3 au sein du laboratoire Cisco, notamment le routage inter-VLAN, la redondance des passerelles avec HSRP dans l'architecture de référence et le routage dynamique dans l'itération OSPF.
+- **Les Cisco Catalyst 2960-X** assurent la commutation de couche 2, l'accès des équipements terminaux et l'application des mécanismes de sécurité sur les ports d'accès.
+- **Le Zyxel GS1200-8HP v3** assure principalement des fonctions de commutation de couche 2 au sein du réseau familial.
+- **Le VLAN 50** transporte le trafic de transit entre le pare-feu et l'environnement de laboratoire selon l'architecture déployée.
+- **Le VLAN 99** transporte le trafic d'administration provenant des équipements autorisés.
+
+Cette segmentation permet d'isoler le laboratoire du réseau familial tout en autorisant un accès contrôlé à Internet et aux services d'administration.
+
+Des règles de pare-feu dédiées contrôlent les communications entre les segments dont le trafic traverse pfSense.
+
+Cette organisation me permet également d'expérimenter différentes architectures et différents protocoles de routage tout en limitant les risques de perturbation du réseau familial.
 
 ### Segmentation propre aux architectures
 
@@ -102,7 +119,7 @@ Les VLAN du laboratoire Cisco, les plans d'adressage, les protocoles de routage 
 | Architecture | Conception réseau |
 |---|---|
 | [Baseline — HSRP / Rapid-PVST+](Labs/Architectures/Baseline/README.md) | VLAN partagés, passerelles par défaut redondantes et redondance de couche 2 |
-| [OSPF — Routage dynamique](Labs/Architectures/OSPF/README.md) | Groupes de VLAN indépendants, interconnexions routées et calcul dynamique des chemins |
+| [OSPF — Routage dynamique](Labs/Architectures/OSPF/README.md) | Groupes de VLAN indépendants, interconnexions routées, interfaces Loopback et calcul dynamique des chemins |
 
 Les plans d'adressage détaillés, l'affectation des interfaces et les configurations de routage sont documentés dans chaque architecture.
 
@@ -172,21 +189,52 @@ Les causes racines confirmées, les hypothèses, les solutions de contournement 
 
 ## 🔐 Sécurité
 
-Les considérations de sécurité sont intégrées à la conception de l'infrastructure et aux différents déploiements du laboratoire.
+Les considérations de sécurité sont intégrées à la conception de l'infrastructure et aux différentes itérations du laboratoire.
 
-### Mécanismes de sécurité implémentés
+Plusieurs mécanismes de protection sont déployés à différents niveaux de l'infrastructure, selon les capacités des équipements et les objectifs de chaque scénario.
 
-- Segmentation par VLAN
-- Politiques de filtrage avec pare-feu à états
-- Réseau d'administration dédié
-- Administration SSH
-- Restriction des accès d'administration par ACL
+### Segmentation et filtrage réseau
+
+- Segmentation logique des réseaux par VLAN
+- Isolation du réseau familial et des environnements de laboratoire
+- Pare-feu à états (Stateful Firewall)
+- Politiques de filtrage inter-VLAN sur pfSense
+- Restriction des communications vers les réseaux privés (RFC 1918) selon les segments
+- Restriction des flux entrants et sortants selon les besoins des services
+- Application du principe du moindre privilège
+
+### Sécurité de couche 2
+
 - Port Security
-- BPDU Guard
-- Restriction des VLAN autorisés sur les trunks
+- Apprentissage des adresses MAC sécurisées (Sticky MAC)
+- Gestion des violations Port Security en mode Restrict
+- DHCP Snooping sur les VLAN concernés
+- Dynamic ARP Inspection (DAI) sur les VLAN concernés
+- PortFast associé à BPDU Guard sur les ports d'accès
+- Désactivation de la négociation dynamique des trunks (DTP) sur les ports concernés
+- Restriction des VLAN autorisés sur les trunks 802.1Q
+- Utilisation d'un VLAN natif dédié
+- Affectation des ports inutilisés à un VLAN dédié
 - Désactivation administrative des ports inutilisés
 
-Des mécanismes de sécurité supplémentaires sont progressivement introduits et testés au travers de scénarios dédiés.
+### Sécurisation des accès d'administration
+
+- Réseau d'administration dédié
+- Administration SSHv2 des équipements Cisco
+- Restriction des accès SSH par ACL sur les lignes VTY
+- Authentification locale des administrateurs
+- Restriction des protocoles d'administration à distance
+- Désactivation des services HTTP et HTTPS inutilisés sur les switches de distribution
+- Utilisation d'interfaces Loopback pour l'administration des switches de distribution dans l'architecture OSPF
+
+### Journalisation et traçabilité
+
+- Synchronisation temporelle des équipements avec NTP
+- Horodatage des événements système
+- Journalisation des événements d'authentification sur les équipements concernés
+- Surveillance des violations de sécurité et des journaux du pare-feu
+
+Les configurations détaillées et les procédures de validation de ces mécanismes sont documentées dans les architectures et les laboratoires correspondants.
 
 ### Politique de sécurité du dépôt
 
@@ -199,47 +247,6 @@ Des mécanismes de sécurité supplémentaires sont progressivement introduits e
 ---
 
 ## 📋 Feuille de route
-
-### Réseau
-
-- [x] Déploiement de l'infrastructure réseau physique
-- [x] Segmentation par VLAN et trunks 802.1Q
-- [x] Routage inter-VLAN
-- [x] Délégation de préfixe IPv6 et SLAAC
-- [x] Redondance HSRP et Rapid-PVST+
-- [x] Suivi d'interfaces HSRP et validation du basculement
-- [x] Déploiement OSPF multiconstructeur
-- [x] Sélection des chemins OSPF et test de basculement du lien inter-DC
-- [ ] Tests approfondis de convergence et de résilience OSPF
-- [ ] Configurations avancées EtherChannel
-- [ ] Routage avancé et redondance IPv6
-
-### Sécurité
-
-- [x] Restriction des accès SSH
-- [x] Port Security et BPDU Guard
-- [ ] Déploiement de DHCP Snooping sur les switches d'accès Cisco
-- [ ] Dynamic ARP Inspection
-- [ ] IP Source Guard
-- [ ] Politiques de contrôle d'accès inter-VLAN
-- [ ] Environnement dédié à la supervision de la sécurité
-
-### Systèmes et virtualisation
-
-- [x] Déploiement de Proxmox VE
-- [x] Déploiement de machines virtuelles
-- [ ] Approfondissement des laboratoires Windows Server et Active Directory
-- [ ] Administration Linux avancée
-- [ ] Déploiement de services d'infrastructure conteneurisés
-- [ ] Automatisation de l'infrastructure
-
-### Supervision et exploitation
-
-- [ ] Serveur Syslog centralisé
-- [ ] Supervision SNMPv3
-- [ ] Supervision des performances réseau
-- [ ] Automatisation des sauvegardes de configuration
-- [ ] Validation des procédures de sauvegarde et de restauration
 
 ---
 
