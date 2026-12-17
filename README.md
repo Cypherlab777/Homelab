@@ -1,268 +1,209 @@
-# 🏠 Projet d'infrastructure Homelab
 
-Ce dépôt documente la conception, le déploiement, l'exploitation et le dépannage de mon infrastructure informatique personnelle, construite à partir d'équipements réseau physiques et d'une plateforme de virtualisation.
+# 🏠 Homelab Infrastructure Project
 
-J'ai créé ce projet afin de mettre en pratique les connaissances acquises lors de mes certifications CompTIA Network+ et Cisco CCNA, tout en développant mes compétences en ingénierie réseau, en administration d'infrastructures et en cybersécurité.
+This repository documents the design, deployment, operation and troubleshooting of my personal IT homelab, built on real enterprise hardware.
 
-L'infrastructure évolue au travers de plusieurs itérations architecturales, chacune répondant à des objectifs techniques et à des problématiques spécifiques.
+It was created to move beyond simulators such as Cisco Packet Tracer and GNS3 and to apply the knowledge from my CompTIA Network+ and Cisco CCNA certifications. It also serves as a platform for Security+ preparation and future CCNP studies.
 
-L'objectif est de documenter l'ensemble de la démarche d'ingénierie.
+The goal is to document the complete engineering process: **design → deployment → verification → troubleshooting → improvement**.
 
-**Conception → Implémentation → Vérification → Dépannage → Amélioration**
+## ⭐ Highlights
 
----
+- **Segmented multi-VLAN network** with a pfSense firewall/router, Grandstream and Zyxel switching, Wi-Fi 6 and a Proxmox virtualization host
+- **Cisco collapsed-core lab** with two Catalyst 3850 and two Catalyst 2960-X switches, reconfigurable between scenarios (HSRP / Rapid-PVST+ baseline, OSPF), with inter-VLAN routing, SSH management, redundant access-layer uplinks and validated failover using HSRP interface tracking
+- **[Troubleshooting reports](Troubleshooting/README.md)** with evidence, root-cause analysis and lessons learned (LACP, IPv6)
 
-## ⭐ Points clés
+### Sanitized Cisco configurations
 
-- **Infrastructure réseau physique** composée de switches administrables Cisco Catalyst, Grandstream et Zyxel.
-- **Segmentation réseau** reposant sur les VLAN, les trunks 802.1Q et des politiques de filtrage dédiées.
-- **Haute disponibilité** avec HSRP, le suivi d'interfaces et Rapid-PVST+.
-- **Routage dynamique multiconstructeur** avec OSPFv2 entre des équipements Cisco et Grandstream.
-- **Sécurité réseau** avec pfSense, les ACL, Port Security, DHCP Snooping, Dynamic ARP Inspection et BPDU Guard.
-- **Déploiement IPv6** avec DHCPv6 Prefix Delegation et SLAAC.
-- **Infrastructure de virtualisation** avec Proxmox VE.
-- **[Rapports de dépannage](Troubleshooting/README.md)** accompagnés de captures réseau, de sorties CLI, d'analyses des causes racines et de tests de validation.
-
----
-
-## 🚧 État actuel du projet
-
-**Infrastructure principale opérationnelle — Architecture OSPF multiconstructeur déployée.**
-
-*Dernière mise à jour — 17 décembre 2026*
-
-L'infrastructure principale est opérationnelle, notamment la connectivité Internet, le pare-feu, la segmentation réseau, les accès filaires et sans fil, la connectivité IPv6 et la plateforme de virtualisation.
-
-L'environnement Cisco permet de déployer différentes architectures réseau en réutilisant les mêmes équipements physiques.
-
-L'itération actuelle est consacrée au routage dynamique, à l'interopérabilité entre constructeurs, à la sélection des chemins OSPF et à la résilience du routage.
-
----
-
-## 🗺️ Architectures réseau
-
-L'infrastructure est documentée au travers de plusieurs itérations architecturales indépendantes.
-
-Chaque itération dispose de sa propre documentation comprenant sa topologie, son plan d'adressage, ses choix techniques, ses configurations et ses tests de validation.
-
-| Architecture | Technologies principales | Statut | Documentation |
-|---|---|---|---|
-| **01 — Haute disponibilité et commutation** | HSRP, Rapid-PVST+, suivi d'interfaces, redondance des uplinks | ✅ Implémentée et validée | [Consulter l'architecture](Labs/Architectures/Baseline/README.md) |
-| **02 — Routage OSPF multiconstructeur** | OSPFv2, commutation de couche 3, sélection des chemins, routes statiques flottantes | 🟢 Déployée — Tests complémentaires en cours | [Consulter l'architecture](Labs/Architectures/OSPF/README.md) |
-
-### Topologie globale de l'infrastructure
-
-![Topologie globale du Homelab](Diagrams/Global/homelab-global.png)
-
-*Topologie globale de l'infrastructure représentant l'architecture de référence HSRP / Rapid-PVST+.*
-
-Chaque itération architecturale possède également un schéma dédié représentant sa topologie et ses spécificités techniques.
-
----
-
-## 🖥️ Infrastructure matérielle
-
-Le homelab associe des équipements réseau professionnels, une plateforme dédiée au pare-feu et un environnement de virtualisation.
-
-| Équipement | Rôle | Documentation |
+| Scenario | Status | Configurations |
 |---|---|---|
-| Modem VOO GigaMax | Connectivité Internet — Mode bridge | — |
-| Mini PC — Intel N300 | Pare-feu pfSense, NAT, routage et politiques de sécurité | [Matériel](Materials/Mini-PC%20Pfsense/README.md) |
-| Grandstream GWN7822P | Switch central administrable de couche 3 avec PoE | [Matériel](Materials/Grandstream/README.md) |
-| Zyxel GS1200-8HP v3 | Switch d'accès administrable | [Matériel](Materials/Zyxel/README.md) |
-| Grandstream GWN7660E | Point d'accès Wi-Fi 6 | [Matériel](Materials/Grandstream%20AP/README.md) |
-| GMKtec NucBox K8 Plus | Hôte de virtualisation Proxmox VE | [Matériel](Materials/Mini-PC%20Proxmox/README.md) |
-| 2 × Cisco Catalyst 3850 | Cœur et distribution du réseau — Commutation de couche 3 | [Baseline](Labs/Architectures/Baseline/README.md) · [OSPF](Labs/Architectures/OSPF/README.md) |
-| 2 × Cisco Catalyst 2960-X | Couche d'accès — Commutation de couche 2 | [Baseline](Labs/Architectures/Baseline/README.md) · [OSPF](Labs/Architectures/OSPF/README.md) |
-| Baie Lanberg 15U | Infrastructure physique | [Matériel](Materials/Rack/README.md) |
-| Onduleur Atlantis A03-HP2003 | Protection électrique et alimentation de secours | [Matériel](Materials/UPS/README.md) |
-
-La documentation matérielle présente les critères de sélection, l'acquisition, l'inspection, les caractéristiques techniques, les versions logicielles et les photographies des équipements.
+| Baseline — HSRP / Rapid-PVST+ | ✅ Validated | [SW-DC1](Configs/Cisco/SW-DC1/README.md) · [SW-DC2](Configs/Cisco/SW-DC2/README.md) · [SW-A1](Configs/Cisco/SW-A1/README.md) · [SW-A2](Configs/Cisco/SW-A2/README.md) |
+| OSPF — Dynamic Routing | 🚧 In progress | Under development |
 
 ---
 
-## 🌐 Segmentation réseau
+## 🚧 Current status
 
-L'infrastructure est divisée en plusieurs segments réseau afin de séparer les équipements familiaux, le trafic d'administration, les services virtualisés et les environnements de laboratoire.
+**Core infrastructure deployed — Cisco baseline redundancy and failover validated, lab expansion in progress.**  
+*Last update: December 3, 2026*
 
-### Infrastructure principale
+Internet connectivity, routing, firewalling, VLAN segmentation, wired and wireless access, IPv6 (DHCPv6 prefix delegation and SLAAC) and the Proxmox host are established.
 
-| VLAN | Fonction |
+The Cisco baseline scenario has been implemented and validated, including HSRP, interface tracking, Rapid-PVST+, redundant access-layer uplinks, inter-VLAN routing, management connectivity and failover. HSRP roles and Rapid-PVST+ root bridge placement are aligned.
+
+The Cisco lab is currently reconfigured for an OSPF scenario. Remaining work is listed in the Roadmap section below.
+
+---
+
+## 🗺️ Architecture
+
+### High-Level Network Topology
+
+The Cisco lab follows a collapsed-core design: two Catalyst 3850 switches provide distribution and Layer 3 services, and two Catalyst 2960-X switches operate at the access layer.
+
+![Homelab Global Network Topology](Diagrams/Global/homelab-global.png)
+
+*Global infrastructure topology — Cisco HSRP / Rapid-PVST+ validated baseline scenario.*
+
+---
+
+### Equipment
+
+| Device | Role | Docs |
+|---|---|---|
+| VOO GigaMax modem | ISP modem in bridge mode, so pfSense acts as the main router and firewall | — |
+| Mini PC — pfSense (Intel N300) | Firewall, NAT, VLAN gateways, routing, security policies | [Materials](Materials/Mini-PC%20Pfsense/README.md) |
+| Grandstream GWN7822P | Central managed PoE switch: family network, management, Proxmox host, Cisco lab | [Materials](Materials/Grandstream/README.md) |
+| Zyxel GS1200-8HP v3 | Managed Gigabit PoE switch for the family network, 802.1Q trunk to the Grandstream | [Materials](Materials/Zyxel/README.md) |
+| Grandstream GWN7660E | Wi-Fi 6 access point (VLAN 10), powered via PoE | [Materials](Materials/Grandstream%20AP/README.md) |
+| Mini PC — Proxmox (GMKtec K8 Plus) | Virtualization host for Windows Server, Linux and security labs | [Materials](Materials/Mini-PC%20Proxmox/README.md) |
+| SW-DC1 — Catalyst 3850 | Core / distribution, Layer 3; preferred HSRP Active for VLANs 200 and 210 (baseline) | [Config](Configs/Cisco/SW-DC1/README.md) |
+| SW-DC2 — Catalyst 3850 | Core / distribution, Layer 3; preferred HSRP Active for VLANs 220 and 230 (baseline) | [Config](Configs/Cisco/SW-DC2/README.md) |
+| SW-A1 — Catalyst 2960-X | Layer 2 access switch, dual-homed to SW-DC1 and SW-DC2 (baseline) | [Config](Configs/Cisco/SW-A1/README.md) |
+| SW-A2 — Catalyst 2960-X | Layer 2 access switch, dual-homed to SW-DC1 and SW-DC2 (baseline) | [Config](Configs/Cisco/SW-A2/README.md) |
+| 15U Lanberg rack, Atlantis A03-HP2003 UPS | Physical infrastructure and power protection | [Rack](Materials/Rack/README.md), [UPS](Materials/UPS/README.md) |
+
+All equipment is deployed or installed. Per-device identity cards (selection, acquisition, inspection, software version, photos) are under `Materials/`; small accessories are under `Materials/Accessory/`.
+
+---
+
+## 🌐 Network segmentation
+
+| VLAN | Purpose | Status |
+|---|---|---|
+| 10 | Family network | Operational |
+| 50 | Cisco / homelab transit network | Operational |
+| 99 | Management network | Operational |
+| 100 | Virtualization / server network | Operational |
+| 110–150 | Virtualization / laboratory networks | Reserved for expansion |
+| 200, 210, 220, 230 | Cisco laboratory networks | Configured with HSRP (baseline scenario) |
+| 250 | Future laboratory network | Planned |
+| 999 | Blackhole / unused ports | Planned security practice |
+
+- **pfSense** provides firewalling, NAT, routing and security policy enforcement for the main infrastructure.
+- **The Catalyst 3850 switches** provide Layer 3 routing inside the Cisco lab (HSRP in the baseline scenario).
+- **VLAN 50** carries transit traffic between the Cisco distribution layer and the upstream network; **VLAN 99** carries management traffic for authorized administrative access.
+- **Grandstream and Zyxel** operate primarily as managed Layer 2 switches.
+
+The segmentation isolates the laboratory from the family network while allowing controlled internet access and authorized management traffic, applies dedicated firewall rules between VLANs, and lets me experiment with routing without disrupting the family network.
+
+---
+
+## 🧱 Cisco lab
+
+Four physical switches in a collapsed-core design: **2 × Catalyst 3850** (core / distribution, Layer 3) and **2 × Catalyst 2960-X** (access, Layer 2).
+
+### Lab scenarios
+
+The lab is reconfigured between scenarios. Each scenario's configurations are saved (TFTP backup) so the lab can be switched back and forth.
+
+| Scenario | Description | Status |
+|---|---|---|
+| Baseline — collapsed core | HSRP with interface tracking, Rapid-PVST+ aligned with HSRP, redundant access-layer uplinks, inter-VLAN routing, SSH management and failover validation | Implemented, validated and saved |
+| OSPF lab | OSPF between the Grandstream GWN7822P and the Catalyst 3850 switches; HSRP removed for this scenario | In progress — troubleshooting ongoing |
+
+### Baseline scenario
+
+**Baseline scenario — implemented, validated and saved:**
+
+- 802.1Q trunks, VLAN 99 management and VLAN 50 transit connectivity
+- Inter-VLAN routing on the Catalyst 3850 switches
+- HSRP for VLANs 200, 210, 220 and 230, with the preferred Active role split between both switches
+- HSRP interface tracking for automatic gateway failover
+- Rapid-PVST+ root bridge priorities aligned with the HSRP design
+- Redundant uplinks between each access switch and both distribution switches
+- SSH management of the distribution switches
+
+HSRP distribution and spanning-tree alignment (baseline scenario):
+
+| VLAN | Preferred HSRP Active | Preferred HSRP Standby | STP Root Primary | STP Root Secondary |
+|---|---|---|---|---|
+| 200, 210 | SW-DC1 | SW-DC2 | SW-DC1 | SW-DC2 |
+| 220, 230 | SW-DC2 | SW-DC1 | SW-DC2 | SW-DC1 |
+
+### Redundancy and failover validation
+
+Both access-layer switches (SW-A1 and SW-A2) are connected to both distribution switches (SW-DC1 and SW-DC2). All four physical uplinks are operational in the baseline scenario.
+
+The following redundancy mechanisms have been tested and validated:
+
+| Feature | Status |
 |---|---|
-| 10 | Réseau familial |
-| 50 | Réseau de transit vers l'infrastructure de laboratoire |
-| 99 | Réseau d'administration |
-| 100 | Réseau de virtualisation et de serveurs |
-| 300 | Environnement dédié à l'intelligence artificielle et à l'automatisation |
-| 999 | VLAN dédié aux ports inutilisés et VLAN natif dans le laboratoire Cisco |
+| Redundant physical uplinks | Validated |
+| Access-layer failover | Validated |
+| HSRP gateway failover | Validated |
+| HSRP interface tracking | Validated |
+| Rapid-PVST+ convergence | Validated |
+| HSRP and Rapid-PVST+ alignment | Validated |
 
-### Répartition des responsabilités réseau
+The baseline scenario provides physical and logical redundancy at the access and distribution layers. HSRP and Rapid-PVST+ are aligned to optimize Layer 2 forwarding paths toward the preferred active gateway for each VLAN.
 
-- **pfSense** assure les fonctions de pare-feu, de NAT, de routage et d'application des politiques de sécurité de l'infrastructure principale.
-- **Le Grandstream GWN7822P** assure la commutation centrale de l'infrastructure, l'interconnexion des différents segments réseau et participe au routage dynamique dans l'architecture OSPF.
-- **Les Cisco Catalyst 3850** assurent le routage de couche 3 au sein du laboratoire Cisco, notamment le routage inter-VLAN, la redondance des passerelles avec HSRP dans l'architecture de référence et le routage dynamique dans l'itération OSPF.
-- **Les Cisco Catalyst 2960-X** assurent la commutation de couche 2, l'accès des équipements terminaux et l'application des mécanismes de sécurité sur les ports d'accès.
-- **Le Zyxel GS1200-8HP v3** assure principalement des fonctions de commutation de couche 2 au sein du réseau familial.
-- **Le VLAN 50** transporte le trafic de transit entre le pare-feu et l'environnement de laboratoire selon l'architecture déployée.
-- **Le VLAN 99** transporte le trafic d'administration provenant des équipements autorisés.
+---
 
-Cette segmentation permet d'isoler le laboratoire du réseau familial tout en autorisant un accès contrôlé à Internet et aux services d'administration.
+## 🖥️ Virtualization and systems lab
 
-Des règles de pare-feu dédiées contrôlent les communications entre les segments dont le trafic traverse pfSense.
+The GMKtec K8 Plus Proxmox host is installed, with management access configured. The next steps are deploying and documenting Windows Server and Active Directory, adding Linux virtual machines, and connecting the virtual environment to the Cisco lab through controlled routing and firewall policies.
 
-Cette organisation me permet également d'expérimenter différentes architectures et différents protocoles de routage tout en limitant les risques de perturbation du réseau familial.
+---
 
-### Segmentation propre aux architectures
+## 🔧 Troubleshooting reports
 
-Les VLAN du laboratoire Cisco, les plans d'adressage, les protocoles de routage et l'attribution des passerelles évoluent en fonction de l'architecture déployée.
+Incidents are documented with symptoms, investigation steps and evidence, root-cause analysis (confirmed vs. suspected), validation and lessons learned, following a shared template. Current reports:
 
-| Architecture | Conception réseau |
+- LACP link flapping between the Grandstream switch and pfSense
+- LACP link speed limited to 1 Gbps
+- IPv6 prefix delegation and SLAAC with the VOO ISP
+- OSPF Adjacency Stuck in EXSTART/EXCHANGE
+
+The [Troubleshooting index](Troubleshooting/README.md) gives the status and root-cause certainty of each report. Earlier deployment work also involved troubleshooting of VLANs and 802.1Q trunking, Cisco transit routing, SSH algorithm compatibility, HSRP and spanning-tree root placement.
+
+---
+
+## 📂 Repository organization
+
+| Folder | Content |
 |---|---|
-| [Baseline — HSRP / Rapid-PVST+](Labs/Architectures/Baseline/README.md) | VLAN partagés, passerelles par défaut redondantes et redondance de couche 2 |
-| [OSPF — Routage dynamique](Labs/Architectures/OSPF/README.md) | Groupes de VLAN indépendants, interconnexions routées, interfaces Loopback et calcul dynamique des chemins |
+| `Materials/` | Equipment identity cards: selection, acquisition, inspection, software version, photos |
+| `Configs/` | Sanitized configurations and per-device documentation (Cisco, pfSense, Grandstream) |
+| `Labs/` | What is built with the equipment: objective, topology, configuration, verification, troubleshooting, solution, lessons learned |
+| `Troubleshooting/` | Incident reports following a shared template |
+| `Diagrams/` | Network architecture and topology diagrams, SVG images and editable Draw.io source files |
 
-Les plans d'adressage détaillés, l'affectation des interfaces et les configurations de routage sont documentés dans chaque architecture.
-
----
-
-## 🧪 Virtualisation et administration système
-
-L'environnement Proxmox VE fournit une plateforme dédiée au déploiement et à l'expérimentation de services d'infrastructure virtualisés.
-
-Le laboratoire système couvre les domaines suivants, à différents stades d'implémentation.
-
-- Administration Windows Server
-- Active Directory Domain Services
-- Stratégies de groupe (GPO)
-- Administration de serveurs Linux
-- Docker et services conteneurisés
-- Supervision réseau et centralisation des journaux
-- Gestion des services informatiques (ITSM)
-- Automatisation de l'infrastructure
-
-Les machines virtuelles sont intégrées à des segments réseau dédiés selon leur fonction et leurs exigences de sécurité.
+Failed attempts are documented alongside successful implementations: the goal is to show the real engineering process, not only the final configuration.
 
 ---
 
-## 🔧 Rapports de dépannage
+## 🔐 Security
 
-Le dépannage constitue une composante centrale de ce projet.
+The infrastructure already uses VLAN segmentation, pfSense firewall policies, a dedicated management VLAN and SSH administration on the Cisco distribution switches. Layer 2 security features (Port Security, DHCP Snooping, Dynamic ARP Inspection, BPDU Guard), centralized logging and monitoring are part of the planned Cisco and security labs.
 
-Les incidents rencontrés lors du déploiement et de l'exploitation de l'infrastructure sont documentés selon une méthodologie commune.
-
-- Contexte initial et comportement attendu
-- Symptômes observés
-- Investigation et vérification des hypothèses
-- Captures réseau et sorties CLI
-- Analyse de la cause racine
-- Résolution ou solution de contournement
-- Validation et enseignements techniques
-
-### Incidents documentés
-
-| Incident | Domaine technique |
-|---|---|
-| Instabilité des liens LACP entre Grandstream et pfSense | Agrégation de liens |
-| Débit LACP limité à 1 Gbit/s | Performances réseau |
-| Délégation de préfixe IPv6 et SLAAC | IPv6 |
-| Adjacence OSPF bloquée en EXSTART/EXCHANGE | Routage et interopérabilité multiconstructeur |
-| Routage asymétrique et déconnexions SSH intermittentes | Routage et pare-feu à états |
-
-**[→ Consulter l'ensemble des rapports de dépannage](Troubleshooting/README.md)**
-
-Les causes racines confirmées, les hypothèses, les solutions de contournement et les problèmes encore ouverts sont distingués dans la documentation.
+Repository rules: no passwords, private keys, API tokens or real public IP addresses; no unsanitized configuration backups; configurations are sanitized and secrets checked before every commit.
 
 ---
 
-## 📂 Organisation du dépôt
+## 📋 Roadmap
 
-| Dossier | Description |
-|---|---|
-| `Materials/` | Documentation matérielle, sélection des équipements, caractéristiques techniques et photographies |
-| `Labs/` | Laboratoires pratiques, expérimentations et procédures de validation |
-| `Labs/Architectures/` | Architectures réseau, choix de conception et détails d'implémentation |
-| `Configs/` | Configurations des équipements expurgées des informations sensibles |
-| `Diagrams/` | Topologies réseau, schémas SVG et fichiers sources Draw.io modifiables |
-| `Troubleshooting/` | Rapports d'incidents, éléments de diagnostic et enseignements techniques |
+**Networking**
 
----
+- OSPF lab between the Grandstream and the Catalyst 3850 switches (in progress)
+- Advanced Layer 2 and Layer 3 labs: EtherChannel, HSRP for IPv6
+- Layer 2 security: Port Security, DHCP Snooping, DAI, BPDU Guard
+- Extended IPv6 validation (DNS, firewall, isolation)
+- Dedicated guest wireless network
+- Firewall policy refinement and security hardening
 
-## 🔐 Sécurité
+**Systems**
 
-Les considérations de sécurité sont intégrées à la conception de l'infrastructure et aux différentes itérations du laboratoire.
+- Proxmox virtual networking and virtual machine deployment
+- Windows Server, Active Directory and Group Policy labs
+- Linux server administration labs
 
-Plusieurs mécanismes de protection sont déployés à différents niveaux de l'infrastructure, selon les capacités des équipements et les objectifs de chaque scénario.
+**Operations and documentation**
 
-### Segmentation et filtrage réseau
-
-- Segmentation logique des réseaux par VLAN
-- Isolation du réseau familial et des environnements de laboratoire
-- Pare-feu à états (Stateful Firewall)
-- Politiques de filtrage inter-VLAN sur pfSense
-- Restriction des communications vers les réseaux privés (RFC 1918) selon les segments
-- Restriction des flux entrants et sortants selon les besoins des services
-- Application du principe du moindre privilège
-
-### Sécurité de couche 2
-
-- Port Security
-- Apprentissage des adresses MAC sécurisées (Sticky MAC)
-- Gestion des violations Port Security en mode Restrict
-- DHCP Snooping sur les VLAN concernés
-- Dynamic ARP Inspection (DAI) sur les VLAN concernés
-- PortFast associé à BPDU Guard sur les ports d'accès
-- Désactivation de la négociation dynamique des trunks (DTP) sur les ports concernés
-- Restriction des VLAN autorisés sur les trunks 802.1Q
-- Utilisation d'un VLAN natif dédié
-- Affectation des ports inutilisés à un VLAN dédié
-- Désactivation administrative des ports inutilisés
-
-### Sécurisation des accès d'administration
-
-- Réseau d'administration dédié
-- Administration SSHv2 des équipements Cisco
-- Restriction des accès SSH par ACL sur les lignes VTY
-- Authentification locale des administrateurs
-- Restriction des protocoles d'administration à distance
-- Désactivation des services HTTP et HTTPS inutilisés sur les switches de distribution
-- Utilisation d'interfaces Loopback pour l'administration des switches de distribution dans l'architecture OSPF
-
-### Journalisation et traçabilité
-
-- Synchronisation temporelle des équipements avec NTP
-- Horodatage des événements système
-- Journalisation des événements d'authentification sur les équipements concernés
-- Surveillance des violations de sécurité et des journaux du pare-feu
-
-Les configurations détaillées et les procédures de validation de ces mécanismes sont documentées dans les architectures et les laboratoires correspondants.
-
-### Politique de sécurité du dépôt
-
-- Aucun mot de passe ni secret d'authentification
-- Aucune clé privée ni jeton d'API
-- Aucune adresse IP publique réelle
-- Aucune sauvegarde de configuration brute
-- Vérification et suppression des informations sensibles avant publication
+- Centralized monitoring and logging (Syslog, SNMP); backup and recovery strategy
+- Network diagrams and configuration documentation; final cable management and rack optimization
+- Advanced security and traffic analysis labs; Security+ and CCNP-oriented labs
 
 ---
 
-## 📋 Feuille de route
-
----
-
-## 🎯 Objectifs du projet
-
-Ce homelab constitue un environnement d'apprentissage et d'expérimentation à long terme destiné à développer mes compétences pratiques dans les domaines suivants.
-
-- Ingénierie réseau
-- Administration d'infrastructures
-- Sécurité réseau
-- Diagnostic et résolution d'incidents
-- Supervision et exploitation
-- Documentation technique
-
-Chaque nouvelle itération architecturale s'appuie sur les expériences précédentes et introduit de nouveaux défis techniques.
-
-La documentation présente les implémentations réussies, les tentatives infructueuses, les limites des architectures et le raisonnement qui accompagne les décisions techniques.
-
----
+This homelab is a long-term learning environment. The repository shows not only the final architecture, but also the decisions, mistakes, troubleshooting process and lessons learned along the way.
