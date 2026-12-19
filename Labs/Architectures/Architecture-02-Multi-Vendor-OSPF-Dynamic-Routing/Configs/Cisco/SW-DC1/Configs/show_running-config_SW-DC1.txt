@@ -1,0 +1,284 @@
+Current configuration : 12528 bytes
+!
+version 16.12
+no service pad
+service timestamps debug datetime msec localtime show-timezone
+service timestamps log datetime msec localtime show-timezone
+service sequence-numbers
+service call-home
+platform punt-keepalive disable-kernel-core
+!
+hostname SW-DC1
+!
+vrf definition Mgmt-vrf
+ !
+ address-family ipv4
+ exit-address-family
+ !
+ address-family ipv6
+ exit-address-family
+!
+no aaa new-model
+clock timezone CET 1 0
+clock summer-time CEST recurring last Sun Mar 2:00 last Sun Oct 3:00
+!
+ip routing
+!
+ip domain name Cypherlab.internal
+ip dhcp excluded-address 172.16.110.1 172.16.110.10
+ip dhcp excluded-address 172.16.120.1 172.16.120.10
+ip dhcp excluded-address 172.16.130.1 172.16.130.10
+ip dhcp excluded-address 172.16.120.99
+!
+ip dhcp pool USERS
+ network 172.16.110.0 255.255.255.0
+ default-router 172.16.110.1
+ dns-server 1.1.1.1
+!
+ip dhcp pool IT
+ network 172.16.120.0 255.255.255.0
+ default-router 172.16.120.1
+ dns-server 1.1.1.1
+!
+ip dhcp pool HR
+ network 172.16.130.0 255.255.255.0
+ default-router 172.16.130.1
+ dns-server 1.1.1.1
+!
+login on-success log
+!
+no device-tracking logging theft
+!
+license boot level ipservicesk9
+!
+diagnostic bootup level minimal
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+memory free low-watermark processor 79468
+!
+redundancy
+ mode sso
+!
+transceiver type all
+ monitoring
+!
+policy-map system-cpp-policy
+!
+interface Loopback0
+ description MANAGEMENT_OSPF_ROUTER_ID
+ ip address 10.255.10.99 255.255.255.255
+ ip ospf 1 area 0
+!
+interface GigabitEthernet0/0
+ vrf forwarding Mgmt-vrf
+ no ip address
+ shutdown
+ negotiation auto
+!
+interface GigabitEthernet1/0/1
+ description OSPF_GS
+ no switchport
+ ip address 10.255.10.2 255.255.255.252
+ ip ospf network broadcast
+ ip ospf 1 area 0
+!
+interface GigabitEthernet1/0/2
+ switchport access vlan 999
+ switchport mode access
+ switchport nonegotiate
+ shutdown
+!
+interface GigabitEthernet1/0/3
+ switchport access vlan 999
+ switchport mode access
+ switchport nonegotiate
+ shutdown
+!
+interface GigabitEthernet1/0/4
+ switchport access vlan 999
+ switchport mode access
+ switchport nonegotiate
+ shutdown
+!
+interface GigabitEthernet1/0/5
+ switchport access vlan 999
+ switchport mode access
+ switchport nonegotiate
+ shutdown
+!
+interface GigabitEthernet1/0/6
+ switchport access vlan 999
+ switchport mode access
+ switchport nonegotiate
+ shutdown
+!
+interface GigabitEthernet1/0/7
+ switchport access vlan 999
+ switchport mode access
+ switchport nonegotiate
+ shutdown
+!
+interface GigabitEthernet1/0/8
+ switchport access vlan 999
+ switchport mode access
+ switchport nonegotiate
+ shutdown
+!
+interface GigabitEthernet1/0/9
+ switchport access vlan 999
+ switchport mode access
+ switchport nonegotiate
+ shutdown
+!
+interface GigabitEthernet1/0/10
+ switchport access vlan 999
+ switchport mode access
+ switchport nonegotiate
+ shutdown
+!
+interface GigabitEthernet1/0/11
+ switchport access vlan 999
+ switchport mode access
+ switchport nonegotiate
+ shutdown
+!
+interface GigabitEthernet1/0/12
+ switchport access vlan 999
+ switchport mode access
+ switchport nonegotiate
+ shutdown
+!
+interface GigabitEthernet1/0/13
+ switchport access vlan 999
+ switchport mode access
+ switchport nonegotiate
+ shutdown
+!
+interface GigabitEthernet1/0/14
+ switchport access vlan 999
+ switchport mode access
+ switchport nonegotiate
+ shutdown
+!
+interface GigabitEthernet1/0/15
+ switchport access vlan 999
+ switchport mode access
+ switchport nonegotiate
+ shutdown
+!
+interface GigabitEthernet1/0/16
+ switchport access vlan 999
+ switchport mode access
+ switchport nonegotiate
+ shutdown
+!
+interface GigabitEthernet1/0/17
+ switchport access vlan 999
+ switchport mode access
+ switchport nonegotiate
+ shutdown
+!
+interface GigabitEthernet1/0/18
+ switchport access vlan 999
+ switchport mode access
+ switchport nonegotiate
+ shutdown
+!
+interface GigabitEthernet1/0/19
+ switchport access vlan 999
+ switchport mode access
+ switchport nonegotiate
+ shutdown
+!
+interface GigabitEthernet1/0/20
+ switchport access vlan 999
+ switchport mode access
+ switchport nonegotiate
+ shutdown
+!
+interface GigabitEthernet1/0/21
+ switchport access vlan 999
+ switchport mode access
+ switchport nonegotiate
+ shutdown
+!
+interface GigabitEthernet1/0/22
+ switchport access vlan 999
+ switchport mode access
+ switchport nonegotiate
+ shutdown
+!
+interface GigabitEthernet1/0/23
+ description DOWNLINK_SW-A1
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 110,120,130
+ switchport mode trunk
+ switchport nonegotiate
+!
+interface GigabitEthernet1/0/24
+ description OSPF_P2P_DC2
+ no switchport
+ ip address 10.255.30.1 255.255.255.252
+ ip ospf network point-to-point
+ ip ospf 1 area 0
+ ip ospf cost 90
+!
+interface Vlan110
+ description USERS_GATEWAY
+ ip address 172.16.110.1 255.255.255.0
+ ip ospf 1 area 0
+!
+interface Vlan120
+ description IT_GATEWAY
+ ip address 172.16.120.1 255.255.255.0
+ ip ospf 1 area 0
+!
+interface Vlan130
+ description HR_GATEWAY
+ ip address 172.16.130.1 255.255.255.0
+ ip ospf 1 area 0
+!
+router ospf 1
+ router-id 10.255.10.99
+ auto-cost reference-bandwidth 100000
+ passive-interface Vlan110
+ passive-interface Vlan120
+ passive-interface Vlan130
+ passive-interface Loopback0
+!
+ip forward-protocol nd
+no ip http server
+ip http authentication local
+no ip http secure-server
+ip route 0.0.0.0 0.0.0.0 10.255.10.1 120
+ip ssh version 2
+!
+ip access-list extended 101
+ 10 permit ip host 192.168.99.50 host 10.255.10.99
+!
+control-plane
+ service-policy input system-cpp-policy
+!
+line con 0
+ exec-timeout 60 0
+ logging synchronous
+ login local
+ stopbits 1
+line aux 0
+ stopbits 1
+line vty 0 4
+ access-class 101 in
+ exec-timeout 60 0
+ login local
+ transport input ssh
+line vty 5 15
+ access-class 101 in
+ exec-timeout 60 0
+ login local
+ transport input ssh
+!
+ntp source Loopback0
+ntp server 192.168.99.1 minpoll 7
+!
+end
