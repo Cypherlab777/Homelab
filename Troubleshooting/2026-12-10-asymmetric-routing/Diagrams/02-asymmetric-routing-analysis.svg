@@ -1,0 +1,76 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="880" viewBox="0 0 1440 880">
+<rect x="0" y="0" width="1440" height="880" rx="0" fill="#0b1220" stroke="none" stroke-width="1.5" />
+<text x="52" y="46.9" fill="#53ddc2" font-family="DejaVu Sans" font-size="14" font-weight="700" text-anchor="start">HOMELAB  /  NETWORK INCIDENT     ·     02</text>
+<text x="52" y="104.5" fill="#eef4fc" font-family="DejaVu Sans" font-size="40" font-weight="700" text-anchor="start">Why SSH Sessions Drop</text>
+<text x="54" y="143.65" fill="#a9bbce" font-family="DejaVu Sans" font-size="19" font-weight="400" text-anchor="start">The firewall sees outbound segments but cannot fully track return traffic.</text>
+<text x="1385" y="47.4" fill="#ff8296" font-family="DejaVu Sans" font-size="14" font-weight="700" text-anchor="end">INCIDENT ANALYSIS</text>
+<polyline points="52,164 1388,164" fill="none" stroke="#34465c" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="52,834 1388,834" fill="none" stroke="#34465c" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<text x="52" y="859.9" fill="#a9bbce" font-family="DejaVu Sans" font-size="14" font-weight="400" text-anchor="start">HOMELAB  •  Asymmetric routing / pfSense + OSPF  •  December 10, 2026</text>
+<text x="1388" y="859.9" fill="#a9bbce" font-family="DejaVu Sans" font-size="14" font-weight="700" text-anchor="end">02 / 03</text>
+<rect x="52" y="185" width="1336" height="425" rx="16" fill="#111d2d" stroke="#34465c" stroke-width="1.5" />
+<rect x="88" y="202" width="224" height="61" rx="10" fill="#18283b" stroke="#34465c" stroke-width="1.5" />
+<text x="200.0" y="227.5" fill="#eef4fc" font-family="DejaVu Sans" font-size="20" font-weight="700" text-anchor="middle">PC</text>
+<text x="200.0" y="251.4" fill="#a9bbce" font-family="DejaVu Sans" font-size="14" font-weight="400" text-anchor="middle">192.168.99.50</text>
+<polyline points="200,263 200,585" fill="none" stroke="#34465c" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" />
+<rect x="418" y="202" width="224" height="61" rx="10" fill="#18283b" stroke="#34465c" stroke-width="1.5" />
+<text x="530.0" y="227.5" fill="#eef4fc" font-family="DejaVu Sans" font-size="20" font-weight="700" text-anchor="middle">pfSense</text>
+<text x="530.0" y="251.4" fill="#a9bbce" font-family="DejaVu Sans" font-size="14" font-weight="400" text-anchor="middle">192.168.99.1</text>
+<polyline points="530,263 530,585" fill="none" stroke="#34465c" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" />
+<rect x="748" y="202" width="224" height="61" rx="10" fill="#18283b" stroke="#34465c" stroke-width="1.5" />
+<text x="860.0" y="227.5" fill="#eef4fc" font-family="DejaVu Sans" font-size="20" font-weight="700" text-anchor="middle">Grandstream</text>
+<text x="860.0" y="251.4" fill="#a9bbce" font-family="DejaVu Sans" font-size="14" font-weight="400" text-anchor="middle">192.168.99.2</text>
+<polyline points="860,263 860,585" fill="none" stroke="#34465c" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" />
+<rect x="1108" y="202" width="224" height="61" rx="10" fill="#18283b" stroke="#34465c" stroke-width="1.5" />
+<text x="1220.0" y="227.5" fill="#eef4fc" font-family="DejaVu Sans" font-size="20" font-weight="700" text-anchor="middle">DC2</text>
+<text x="1220.0" y="251.4" fill="#a9bbce" font-family="DejaVu Sans" font-size="14" font-weight="400" text-anchor="middle">10.255.20.99</text>
+<polyline points="1220,263 1220,585" fill="none" stroke="#34465c" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5" />
+<text x="72" y="289.75" fill="#69b5ff" font-family="DejaVu Sans" font-size="15" font-weight="700" text-anchor="start">01  SYN</text>
+<polyline points="200,306 530,306" fill="none" stroke="#69b5ff" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="530,306 518.3,300.65 518.3,311.35" fill="#69b5ff" />
+<polyline points="530,306 860,306" fill="none" stroke="#69b5ff" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="860,306 848.3,300.65 848.3,311.35" fill="#69b5ff" />
+<polyline points="860,306 1220,306" fill="none" stroke="#69b5ff" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="1220,306 1208.3,300.65 1208.3,311.35" fill="#69b5ff" />
+<text x="694.0" y="294.25" fill="#69b5ff" font-family="DejaVu Sans" font-size="15" font-weight="400" text-anchor="middle">Forwarding via pfSense</text>
+<text x="72" y="345.75" fill="#53ddc2" font-family="DejaVu Sans" font-size="15" font-weight="700" text-anchor="start">02  SYN-ACK</text>
+<polyline points="1220,367 860,367" fill="none" stroke="#53ddc2" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="860,367 871.7,372.35 871.7,361.65" fill="#53ddc2" />
+<polyline points="860,367 200,367" fill="none" stroke="#53ddc2" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="200,367 211.7,372.35 211.7,361.65" fill="#53ddc2" />
+<rect x="460" y="337" width="140" height="24" rx="4" fill="#111d2d" stroke="none" stroke-width="1.5" />
+<text x="530.0" y="353.9" fill="#ff8296" font-family="DejaVu Sans" font-size="14" font-weight="700" text-anchor="middle">Bypass pfSense</text>
+<text x="800.0" y="394.75" fill="#53ddc2" font-family="DejaVu Sans" font-size="15" font-weight="400" text-anchor="middle">Direct return over VLAN 99</text>
+<text x="72" y="423.75" fill="#69b5ff" font-family="DejaVu Sans" font-size="15" font-weight="700" text-anchor="start">03  ACK</text>
+<polyline points="200,439 530,439" fill="none" stroke="#69b5ff" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="530,439 518.3,433.65 518.3,444.35" fill="#69b5ff" />
+<polyline points="530,439 860,439" fill="none" stroke="#69b5ff" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="860,439 848.3,433.65 848.3,444.35" fill="#69b5ff" />
+<polyline points="860,439 1220,439" fill="none" stroke="#69b5ff" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="1220,439 1208.3,433.65 1208.3,444.35" fill="#69b5ff" />
+<text x="693.0" y="426.9" fill="#a9bbce" font-family="DejaVu Sans" font-size="14" font-weight="400" text-anchor="middle">If the PC keeps this next hop</text>
+<text x="72" y="505.75" fill="#ff8296" font-family="DejaVu Sans" font-size="15" font-weight="700" text-anchor="start">04  DATA</text>
+<polyline points="200,525 530,525" fill="none" stroke="#69b5ff" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="530,525 518.3,519.65 518.3,530.35" fill="#69b5ff" />
+<polyline points="520,515 540,535" fill="none" stroke="#ff8296" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="520,535 540,515" fill="none" stroke="#ff8296" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<text x="548" y="531.65" fill="#ff8296" font-family="DejaVu Sans" font-size="19" font-weight="700" text-anchor="start">PSH-ACK blocked  ·  Default deny rule IPv4</text>
+<text x="200" y="575.75" fill="#a9bbce" font-family="DejaVu Sans" font-size="15" font-weight="400" text-anchor="start">Incomplete state → invalid or expired state → subsequent segments dropped.</text>
+<rect x="52" y="632" width="420" height="148" rx="12" fill="#111d2d" stroke="#34465c" stroke-width="1.5" />
+<text x="69" y="660.45" fill="#ff8296" font-family="DejaVu Sans" font-size="17" font-weight="700" text-anchor="start">STATE TABLE  /  OBSERVED</text>
+<text x="69" y="691.25" fill="#eef4fc" font-family="DejaVu Sans" font-size="15" font-weight="400" text-anchor="start">SYN_SENT:CLOSED</text>
+<text x="69" y="714.25" fill="#eef4fc" font-family="DejaVu Sans" font-size="15" font-weight="400" text-anchor="start">20 packets sent  /  0 returned</text>
+<text x="69" y="737.25" fill="#eef4fc" font-family="DejaVu Sans" font-size="15" font-weight="400" text-anchor="start">Incomplete TCP state tracking</text>
+<rect x="488" y="632" width="430" height="148" rx="12" fill="#111d2d" stroke="#34465c" stroke-width="1.5" />
+<text x="505" y="660.45" fill="#ff8296" font-family="DejaVu Sans" font-size="17" font-weight="700" text-anchor="start">FIREWALL LOGS  /  OBSERVED</text>
+<text x="505" y="691.25" fill="#eef4fc" font-family="DejaVu Sans" font-size="15" font-weight="400" text-anchor="start">PSH-ACK and RST-ACK blocked</text>
+<text x="505" y="714.25" fill="#eef4fc" font-family="DejaVu Sans" font-size="15" font-weight="400" text-anchor="start">Same flow: source port 2419</text>
+<text x="505" y="737.25" fill="#eef4fc" font-family="DejaVu Sans" font-size="15" font-weight="400" text-anchor="start">Default deny rule IPv4</text>
+<rect x="934" y="632" width="454" height="148" rx="12" fill="#111d2d" stroke="#34465c" stroke-width="1.5" />
+<text x="951" y="660.45" fill="#f4bf66" font-family="DejaVu Sans" font-size="17" font-weight="700" text-anchor="start">ICMP REDIRECT  /  OBSERVED</text>
+<text x="951" y="691.25" fill="#eef4fc" font-family="DejaVu Sans" font-size="15" font-weight="400" text-anchor="start">Type 5, Code 1  →  192.168.99.2</text>
+<text x="951" y="714.25" fill="#eef4fc" font-family="DejaVu Sans" font-size="15" font-weight="400" text-anchor="start">Destination : 10.255.20.99</text>
+<text x="951" y="737.25" fill="#eef4fc" font-family="DejaVu Sans" font-size="15" font-weight="400" text-anchor="start">Windows acceptance not proven</text>
+<text x="52" y="812.75" fill="#a9bbce" font-family="DejaVu Sans" font-size="15" font-weight="400" text-anchor="start">Limitation: exact state expiry not observed; intermediate OSPF hops omitted.</text>
+</svg>
