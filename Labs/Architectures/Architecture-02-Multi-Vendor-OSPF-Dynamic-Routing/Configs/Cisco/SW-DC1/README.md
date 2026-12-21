@@ -34,13 +34,13 @@ SW-DC1 routes traffic between these VLANs locally. VLAN 999 serves as the native
 
 **VLAN membership**
 
-![VLANs 110, 120 and 130 active and ports Gi1/0/2 through Gi1/0/22 assigned to VLAN 999](Pictures/SHOW_VLAN_BRIEF.png)
+![VLANs 110, 120 and 130 active and ports Gi1/0/2 through Gi1/0/22 assigned to VLAN 999](Pictures/SHOW_VLAN_BRIEF.webp)
 
 **Layer 3 interfaces**
 
-![Local gateways and Gi1/0/1 up/up on SW-DC1](Pictures/SHOW_IP_INTERFACE_BRIEF.png)
+![Local gateways and Gi1/0/1 up/up on SW-DC1](Pictures/SSHOW_IP_INTERFACE_BRIEF.webp)
 
-![Gi1/0/24 and Loopback0 up/up on SW-DC1](Pictures/SHOW_IP_INTERFACE_BRIEF_2.png)
+![Gi1/0/24 and Loopback0 up/up on SW-DC1](Pictures/SHOW_IP_INTERFACE_BRIEF_2.webp)
 
 ---
 
@@ -67,7 +67,7 @@ OSPF is enabled per interface with `ip ospf 1 area 0`. The reference bandwidth i
 | Gi1/0/1 | SW-CORE | 10.255.255.255 | Broadcast | FULL/DR |
 | Gi1/0/24 | SW-DC2 | 10.255.20.99 | Point-to-point | FULL/– |
 
-![Both OSPF neighbors in FULL state on SW-DC1](Pictures/SHOW_IP_OSPF_NEIGHBOR.png)
+![Both OSPF neighbors in FULL state on SW-DC1](Pictures/SHOW_IP_OSPF_NEIGHBOR.webp)
 
 During interoperability testing, the Grandstream–Cisco adjacency stalled in EXSTART/EXCHANGE in point-to-point mode. With both ends set to broadcast, SW-CORE became the DR and SW-DC1 the BDR.
 
@@ -75,7 +75,7 @@ During interoperability testing, the Grandstream–Cisco adjacency stalled in EX
 
 Gi1/0/1 has a cost of 100. I set the direct link to SW-DC2 to 90 to prefer it for traffic to the remote loopback.
 
-![OSPF area 0 interface costs on SW-DC1, including 90 on Gi1/0/24 and 100 on Gi1/0/1](Pictures/SHOW_IP_OSPF_INTERFACE_BRIEF.png)
+![OSPF area 0 interface costs on SW-DC1, including 90 on Gi1/0/24 and 100 on Gi1/0/1](Pictures/SHOW_IP_OSPF_INTERFACE_BRIEF.webp)
 
 ```cisco
 interface GigabitEthernet1/0/24
@@ -108,7 +108,7 @@ The static route can take over if the OSPF default disappears and the next hop r
 
 SW-DC1 reaches the SW-DC2 loopback (`10.255.20.99/32`) directly via `10.255.30.2` at cost 91. The route to the separate transit network `10.255.20.0/30` goes through SW-CORE at cost 101.
 
-![SW-DC1 routing table showing the OSPF E2 default via SW-CORE and the direct route to the SW-DC2 loopback](Pictures/SHOW_IP_ROUTE.png)
+![SW-DC1 routing table showing the OSPF E2 default via SW-CORE and the direct route to the SW-DC2 loopback](Pictures/SHOW_IP_ROUTE.webp)
 
 After I shut down Gi1/0/24, SW-DC1 reached the same loopback through SW-CORE at cost 102. In both cases, an intra-area OSPF route to the /32 carried the traffic. The architecture README contains the before-and-after routing tables and traceroutes.
 
@@ -159,7 +159,7 @@ The alternate OSPF path protects connectivity between distribution switches. SW-
 
 pfSense forwards traffic for `10.255.10.99/32` to SW-CORE at `192.168.50.2`. SW-CORE uses `10.255.0.99` for management and `10.255.255.255` as its OSPF router ID.
 
-![pfSense static routes for the management addresses of the five switches via 192.168.50.2](Pictures/SHOW_STATIC_ROUTE.png)
+![pfSense static routes for the management addresses of the five switches via 192.168.50.2](Pictures/SHOW_STATIC_ROUTE.webp)
 
 ---
 

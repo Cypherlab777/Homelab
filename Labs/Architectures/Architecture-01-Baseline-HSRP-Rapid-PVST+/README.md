@@ -1,150 +1,148 @@
 # 🏗️ Architecture 01 — Baseline HSRP / Rapid-PVST+
 
-## Overview
+Cette première itération constitue l'architecture de référence de mon laboratoire Cisco.
 
-This first iteration serves as the reference architecture for my Cisco lab.
+Elle repose sur une architecture de type **Collapsed Core**, composée de deux switches Cisco Catalyst 3850 assurant les fonctions de cœur et de distribution, ainsi que de deux switches Cisco Catalyst 2960-X assurant les fonctions d'accès.
 
-It is based on a **Collapsed Core** architecture, consisting of two Cisco Catalyst 3850 switches providing core and distribution functions, along with two Cisco Catalyst 2960-X switches providing access-layer functions.
+L'objectif est de concevoir une infrastructure réseau redondante, d'assurer la haute disponibilité des passerelles par défaut et de valider les mécanismes de basculement de couche 2 et de couche 3 sur des équipements physiques.
 
-The objective is to design a redundant network infrastructure, ensure high availability of default gateways and validate Layer 2 and Layer 3 failover mechanisms on physical hardware.
-
-**Status — Architecture implemented, validated and backed up.**
+**Statut — Architecture implémentée, validée et sauvegardée.**
 
 ---
 
-## ⭐ Key Features
+## ⭐ Points clés
 
-- Network segmentation using VLANs and IEEE 802.1Q trunks.
-- Inter-VLAN routing on the Catalyst 3850 switches.
-- Default gateway redundancy with HSRPv2.
-- HSRP Interface Tracking.
-- Physical redundancy of access-layer uplinks.
-- Loop prevention with Rapid-PVST+.
-- Alignment of HSRP and Spanning Tree roles.
-- Traffic distribution between distribution switches.
-- Validation of automatic failover mechanisms.
+- Segmentation réseau par VLAN et trunks IEEE 802.1Q.
+- Routage inter-VLAN sur les Catalyst 3850.
+- Redondance des passerelles par défaut avec HSRPv2.
+- Suivi d'interfaces HSRP (Interface Tracking).
+- Redondance physique des uplinks de la couche d'accès.
+- Prévention des boucles avec Rapid-PVST+.
+- Alignement des rôles HSRP et Spanning Tree.
+- Répartition du trafic entre les switches de distribution.
+- Validation des mécanismes de basculement automatique.
 
 ---
 
-## 🗺️ Network Topology
+## Network Topology
 
-![Cisco Baseline Network Topology](../../../Diagrams/Baseline/cisco-baseline.png)
+![Cisco Baseline Network Topology](/../../../Diagrams/Baseline/cisco-baseline.png)
 
 *Cisco collapsed-core architecture with HSRPv2 gateway redundancy,
 Rapid-PVST+ root bridge alignment and redundant access-layer connectivity.*
 
-### Network Devices and Technical Documentation
+### Équipements et documentation technique
 
-| Device | Model | Role | Documentation |
+| Équipement | Modèle | Fonction | Documentation |
 |---|---|---|---|
-| SW-CORE | Grandstream GWN7822P | Central switching and upstream connectivity | [SW-CORE](Configs/Grandstream/README.md) |
+| SW-CORE | Grandstream GWN7822P | Central switching and upstream connectivity | [README](Configs/Grandstream/SW-CORE/README.md) |
 | SW-DC1 | Catalyst 3850 | Core / Distribution — Layer 3 | [SW-DC1](Configs/Cisco/SW-DC1/README.md) |
 | SW-DC2 | Catalyst 3850 | Core / Distribution — Layer 3 | [SW-DC2](Configs/Cisco/SW-DC2/README.md) |
 | SW-A1 | Catalyst 2960-X | Access Layer — Layer 2 | [SW-A1](Configs/Cisco/SW-A1/README.md) |
 | SW-A2 | Catalyst 2960-X | Access Layer — Layer 2 | [SW-A2](Configs/Cisco/SW-A2/README.md) |
 
-Each device has its own documentation covering its addressing scheme, configuration parameters, interfaces, security mechanisms, CLI screenshots and sanitized configuration.
+Chaque équipement dispose d'une documentation individuelle comprenant son plan d'adressage, ses paramètres de configuration, ses interfaces, ses mécanismes de sécurité, ses captures CLI et sa configuration expurgée des informations sensibles.
 
 ---
 
-## 🌐 Network Segmentation
+## 🌐 Segmentation réseau
 
-| VLAN | Purpose | Subnet | HSRP VIP |
+| VLAN | Fonction | Sous-réseau | VIP HSRP |
 |---|---|---|---|
 | 50 | Transit | 192.168.50.0/24 | 192.168.50.254 |
 | 99 | Management | 192.168.99.0/24 | — |
-| 200 | Cisco Lab | 192.168.200.0/24 | 192.168.200.1 |
-| 210 | Cisco Lab | 192.168.210.0/24 | 192.168.210.1 |
-| 220 | Cisco Lab | 192.168.220.0/24 | 192.168.220.1 |
-| 230 | Cisco Lab | 192.168.230.0/24 | 192.168.230.1 |
+| 200 | Laboratoire Cisco | 192.168.200.0/24 | 192.168.200.1 |
+| 210 | Laboratoire Cisco | 192.168.210.0/24 | 192.168.210.1 |
+| 220 | Laboratoire Cisco | 192.168.220.0/24 | 192.168.220.1 |
+| 230 | Laboratoire Cisco | 192.168.230.0/24 | 192.168.230.1 |
 | 999 | Blackhole / Native VLAN | — | — |
 
-- **VLAN 50** provides transit between the Cisco distribution layer and pfSense.
-- **VLAN 99** is dedicated to network device management.
-- **VLANs 200, 210, 220 and 230** form the Cisco lab networks, each with a redundant virtual gateway.
-- **VLAN 999** is used as a dedicated native VLAN and for unused port isolation.
+- **Le VLAN 50** assure le transit entre la couche de distribution Cisco et pfSense.
+- **Le VLAN 99** est dédié à l'administration des équipements réseau.
+- **Les VLAN 200, 210, 220 et 230** constituent les réseaux du laboratoire Cisco et disposent chacun d'une passerelle virtuelle redondante.
+- **Le VLAN 999** est utilisé comme VLAN natif dédié et pour l'isolation des ports inutilisés.
 
 ---
 
-## 🔀 Routing and Connectivity
+## 🔀 Routage et connectivité
 
-- **The Catalyst 3850 switches** provide inter-VLAN routing through their Switch Virtual Interfaces (SVIs).
-- **The Catalyst 2960-X switches** provide Layer 2 switching and end-device connectivity.
-- **The Grandstream GWN7822P** provides Layer 2 connectivity between the Cisco infrastructure and pfSense.
-- **pfSense** handles traffic filtering, NAT and Internet connectivity.
+- **Les Catalyst 3850** assurent le routage inter-VLAN au travers de leurs interfaces virtuelles SVI.
+- **Les Catalyst 2960-X** assurent la commutation de couche 2 et la connectivité des équipements terminaux.
+- **Le Grandstream GWN7822P** assure l'interconnexion de couche 2 entre l'infrastructure Cisco et pfSense.
+- **pfSense** assure le filtrage, le NAT et la connectivité vers Internet.
 
-Both distribution switches have a static default route toward pfSense (`192.168.50.1`).
+Les deux switches de distribution disposent d'une route statique par défaut vers pfSense (`192.168.50.1`).
 
-For return traffic, pfSense uses the transit VLAN's HSRP virtual IP address (`192.168.50.254`) as the next hop toward the Cisco lab networks.
+Pour le trafic retour, pfSense utilise l'adresse IP virtuelle HSRP du VLAN de transit (`192.168.50.254`) comme prochain saut vers les réseaux du laboratoire Cisco.
 
-This configuration maintains a redundant next hop regardless of which distribution switch holds the active role on the transit VLAN.
+Cette configuration permet de conserver un prochain saut redondant indépendamment du switch de distribution assurant le rôle actif sur le VLAN de transit.
 
 ---
 
-## 🛡️ High Availability and Redundancy
+## 🛡️ Haute disponibilité et redondance
 
-### Physical Redundancy
+### Redondance physique
 
-Each access switch has two independent physical uplinks to the distribution layer.
+Chaque switch d'accès dispose de deux uplinks physiques indépendants vers la couche de distribution.
 
-| Access Switch | Uplink 1 | Uplink 2 |
+| Switch d'accès | Uplink 1 | Uplink 2 |
 |---|---|---|
 | SW-A1 | SW-DC1 | SW-DC2 |
 | SW-A2 | SW-DC2 | SW-DC1 |
 
-This design maintains an alternative path in the event of an uplink failure toward the distribution layer.
+Cette conception permet de conserver un chemin alternatif en cas de perte d'un uplink vers la couche de distribution.
 
-### HSRP and Rapid-PVST+ Alignment
+### Alignement HSRP et Rapid-PVST+
 
-HSRP roles and Spanning Tree priorities are distributed between the two distribution switches to optimize switching paths toward the active gateways.
+Les rôles HSRP et les priorités Spanning Tree sont répartis entre les deux switches de distribution afin d'optimiser les chemins de commutation vers les passerelles actives.
 
-| VLAN | Preferred HSRP Active | HSRP Standby | STP Root Primary | STP Root Secondary |
+| VLAN | HSRP Active préféré | HSRP Standby | STP Root Primary | STP Root Secondary |
 |---|---|---|---|---|
 | 200 | SW-DC1 | SW-DC2 | SW-DC1 | SW-DC2 |
 | 210 | SW-DC1 | SW-DC2 | SW-DC1 | SW-DC2 |
 | 220 | SW-DC2 | SW-DC1 | SW-DC2 | SW-DC1 |
 | 230 | SW-DC2 | SW-DC1 | SW-DC2 | SW-DC1 |
 
-This distribution allows both distribution switches to be utilized under normal operating conditions, distributes active roles and minimizes unnecessary traffic between distribution devices.
+Cette répartition permet d'exploiter les deux switches de distribution en fonctionnement nominal, de répartir les rôles actifs et de limiter les passages inutiles entre les équipements de distribution.
 
 ### HSRP Interface Tracking
 
-Interface tracking dynamically adjusts HSRP priority based on the availability of monitored interfaces.
+Le suivi d'interfaces permet d'adapter dynamiquement la priorité HSRP en fonction de la disponibilité des interfaces surveillées.
 
-If a monitored upstream interface fails, the resulting decrease in HSRP priority can trigger active gateway failover to the second distribution switch when the election conditions are met.
+En cas de perte d'une interface amont surveillée, la diminution de la priorité HSRP permet de provoquer le basculement de la passerelle active vers le second switch de distribution lorsque les conditions d'élection sont réunies.
 
 ---
 
-## 🧪 Verification and Validation Testing
+## 🧪 Vérifications et tests de validation
 
-The various redundancy mechanisms were verified under normal operating conditions and during simulated failures.
+Les différents mécanismes de redondance ont été vérifiés en fonctionnement nominal et lors de défaillances simulées.
 
-| Feature | Result |
+| Fonctionnalité | Résultat |
 |---|---|
-| Connectivity of all four physical uplinks | ✅ Validated |
-| Inter-VLAN routing | ✅ Validated |
-| Upstream network connectivity | ✅ Validated |
-| Remote administration via SSH | ✅ Validated |
-| HSRP gateway redundancy | ✅ Validated |
-| HSRP Interface Tracking | ✅ Validated |
-| Access-layer failover | ✅ Validated |
-| Rapid-PVST+ convergence | ✅ Validated |
-| HSRP and Rapid-PVST+ alignment | ✅ Validated |
+| Connectivité des quatre uplinks physiques | ✅ Validé |
+| Routage inter-VLAN | ✅ Validé |
+| Connectivité vers le réseau amont | ✅ Validé |
+| Administration distante via SSH | ✅ Validé |
+| Redondance des passerelles HSRP | ✅ Validé |
+| HSRP Interface Tracking | ✅ Validé |
+| Basculement de la couche d'accès | ✅ Validé |
+| Convergence Rapid-PVST+ | ✅ Validé |
+| Alignement HSRP et Rapid-PVST+ | ✅ Validé |
 
-Individual verification results and CLI screenshots are available in each device's documentation.
+Les vérifications individuelles et les captures CLI sont disponibles dans la documentation de chaque équipement.
 
 ---
 
-## 💡 Technical Lessons Learned
+## 💡 Enseignements techniques
 
-This first architecture allowed me to deepen my understanding of several concepts studied during my CCNA preparation and apply them to physical hardware.
+Cette première architecture m'a permis d'approfondir plusieurs concepts étudiés lors de ma préparation au CCNA et de les appliquer sur des équipements physiques.
 
-- Interaction between Layer 2 and Layer 3 redundancy mechanisms.
-- Importance of aligning active HSRP gateways with Spanning Tree Root Bridges.
-- Influence of priorities on switching path selection.
-- Importance of upstream interface tracking in a redundant architecture.
-- Analysis and validation of device behavior during physical and logical failures.
+- Interaction entre les mécanismes de redondance de couche 2 et de couche 3.
+- Importance de l'alignement entre les passerelles HSRP actives et les Root Bridges Spanning Tree.
+- Influence des priorités sur la sélection des chemins de commutation.
+- Importance du suivi des interfaces amont dans une architecture redondante.
+- Analyse et validation du comportement des équipements lors de défaillances physiques et logiques.
 
-The reference configurations were backed up via TFTP to allow this architecture to be restored and the equipment to be reused for other lab scenarios.
+Les configurations de référence ont été sauvegardées via TFTP afin de permettre la restauration de cette architecture et la réutilisation des équipements pour d'autres scénarios de laboratoire.
 
 ---

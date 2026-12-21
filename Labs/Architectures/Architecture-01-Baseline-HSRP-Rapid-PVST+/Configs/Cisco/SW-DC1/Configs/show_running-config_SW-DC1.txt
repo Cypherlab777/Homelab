@@ -149,20 +149,16 @@ interface GigabitEthernet1/0/20
  shutdown
 !
 interface GigabitEthernet1/0/21
- description TRUNK_SW-A1
- switchport trunk native vlan 999
- switchport trunk allowed vlan 99,200,210,220,230
- switchport mode trunk
+ switchport access vlan 999
+ switchport mode access
  switchport nonegotiate
- no shutdown
+ shutdown
 !
 interface GigabitEthernet1/0/22
- description TRUNK_SW-A2
- switchport trunk native vlan 999
- switchport trunk allowed vlan 99,200,210,220,230
- switchport mode trunk
+ switchport access vlan 999
+ switchport mode access
  switchport nonegotiate
- no shutdown
+ shutdown
 !
 interface GigabitEthernet1/0/23
  switchport access vlan 999

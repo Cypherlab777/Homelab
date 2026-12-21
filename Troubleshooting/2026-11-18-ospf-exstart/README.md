@@ -3,10 +3,10 @@
 **Date:** November 18–25, 2026  
 **Environment:** Personal Homelab — Cisco / Grandstream  
 **Category:** Networking / OSPF / Interoperability  
-**Status:** Open — Workaround validated on VLANs 250 and 251 — Firmware compatibility adjustment planned by the vendor (no ETA)
+**Status:** Open — Cause identified by vendor; firmware compatibility adjustment planned (no ETA); workaround validated on VLAN 250  
 **Root cause:** Vendor-identified, not independently verified  
 **Vendor support:** Grandstream — Cause identified, firmware adjustment planned  
-**Last update:** December 19, 2026
+**Last update:** November 25, 2026
 
 ---
 
@@ -289,25 +289,21 @@ The workaround changes OSPF behavior, including DR/BDR election. It is not a con
 
 A permanent fix is planned by the vendor through a firmware compatibility adjustment (no release date confirmed).
 
-**VLAN 251 ↔ DC2 (Gi1/0/2):** The Broadcast workaround was subsequently applied on both ends, successfully establishing a FULL OSPF adjacency.
+**VLAN 251 ↔ DC2 (Gi1/0/2):** the workaround had not been applied at last verification. If the link is needed, apply Broadcast on both ends.
 
 ## 6. Validation and Current Status
 
 | Check | Result |
 |---|---|
 | GS VLAN 250 ↔ DC1 Broadcast | FULL |
-| GS VLAN 251 ↔ DC2 Broadcast | FULL |
-| GS elected DR on both segments | Confirmed |
+| GS elected DR | Confirmed |
 | DC1 elected BDR | Confirmed |
-| DC2 elected BDR | Confirmed |
-| DBD sequence progression | Confirmed on VLAN 250 |
-| LSR / LSU / LSAck exchanges | Observed on VLAN 250 |
-| Cisco-to-Cisco Point-to-Point adjacency | FULL |
-| Root cause | Vendor-identified, not independently verified |
+| DBD sequence progression | Confirmed |
+| LSR / LSU / LSAck exchanges | Observed |
+| GS VLAN 251 ↔ DC2 P2P | Still failing at last verification |
+| Root cause identified | No |
 
-**Current status:** The Broadcast workaround has been successfully deployed and validated on both Grandstream-to-Cisco links. Both adjacencies remained in FULL state for more than 46 hours at the time of verification.
-
-The Point-to-Point interoperability issue remains open pending a firmware compatibility adjustment from Grandstream.
+**Current status:** Workaround validated on VLAN 250. Investigation remains open.
 
 ## 7. Grandstream Technical Support
 
@@ -412,7 +408,9 @@ Published captures are exported with the display filter `ospf`. The unfiltered P
 
 **Next steps:**
 - Review Grandstream's answer to the RFC 2328 §8.2 question and the `NetworkMask mismatch` message.
+- Capture the Cisco-to-Cisco P2P link (DC1 ↔ DC2) to see how Cisco sends DBD packets between two Cisco devices.
 - Test the new firmware when released.
+- Apply the Broadcast configuration to VLAN 251 / DC2 if the link is needed.
 - Update the report only when new evidence is available.
 
 ---
